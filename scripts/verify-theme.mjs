@@ -717,6 +717,29 @@ function featureProbeScript(url, done) {
             };
             tint.remove();
         }
+        // Every row of the main view that shows an icon box has an image for
+        // it. A row Firefox adds under a new id comes up with an empty box.
+        const mainView =
+            document.getElementById("appMenu-mainView") ||
+            document.getElementById("appMenu-protonMainView");
+        if (mainView) {
+            const iconless = [];
+            let iconRows = 0;
+            for (const row of mainView.querySelectorAll("toolbarbutton")) {
+                const icon = row.querySelector(".toolbarbutton-icon");
+                if (
+                    !row.getBoundingClientRect().height ||
+                    !icon?.getBoundingClientRect().width
+                ) {
+                    continue;
+                }
+                iconRows++;
+                if (getComputedStyle(row).listStyleImage === "none") {
+                    iconless.push(row.id || row.className);
+                }
+            }
+            out.appMenuIcons = { rows: iconRows, iconless };
+        }
         PanelUI.hide();
         AppMenuNotifications.removeNotification("update-available");
         await waitFor(
@@ -2292,6 +2315,16 @@ function contractsFor(scenarioId, p) {
                     ub.background === ub.wantBackground &&
                     ub.icon === ub.accent,
                 `background ${ub.background} (want ${ub.wantBackground}), icon ${ub.icon} (accent ${ub.accent})`,
+            );
+        }
+        // No row of the app menu's main view has an empty icon box (163 adds
+        // Report Broken Site there, Bug 2091207).
+        const ai = f.appMenuIcons;
+        if (ai) {
+            add(
+                "app-menu-rows-have-icons",
+                ai.rows > 0 && ai.iconless.length === 0,
+                `${ai.rows} rows, without an icon: ${ai.iconless.join(", ") || "none"}`,
             );
         }
         // userChrome.ui-no-animation also stops Firefox's fade between a

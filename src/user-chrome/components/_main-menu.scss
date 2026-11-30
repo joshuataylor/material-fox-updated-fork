@@ -333,7 +333,9 @@
     list-style-image: get-var("info-icon") !important;
   }
 
-  // Report icon
+  // Report icon. Firefox 163 moves Report Broken Site back to the main view
+  // under a hyphenated id (Bug 2091207).
+  #appMenu-report-broken-site-button,
   #appMenu_help_reportSiteIssue,
   #appMenu_menu_HelpPopup_reportPhishingtoolmenu,
   #appMenu_report_broken_site_button {
