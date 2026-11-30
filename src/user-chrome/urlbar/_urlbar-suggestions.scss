@@ -27,6 +27,9 @@
   // chips, tips) would otherwise get a full-height slab behind the button.
   // Nova clips the row fill to its content box, inside 9px of padding, which
   // left a gap between the accent bar and the fill.
+  // [menu-trigger] is the row whose result menu is open. Rows take no pointer
+  // events while it is (Bug 2088764, 162), so :hover alone leaves that row
+  // with Firefox's own inset fill.
   .urlbarView-row {
     &[selected] {
       border-left-color: get-var("accent-color") !important;
@@ -34,6 +37,7 @@
       background-clip: padding-box !important;
     }
 
+    &[menu-trigger]:not([selected]),
     &[row-selectable]:not([selected]):hover {
       border-left-color: get-var("menu-background-color-hover") !important;
       background-color: get-var("menu-background-color-hover") !important;
@@ -64,6 +68,7 @@
         border-right-color: get-var("accent-color") !important;
       }
 
+      &[menu-trigger]:not([selected]),
       &[row-selectable]:not([selected]):hover {
         border-right-color: get-var("menu-background-color-hover") !important;
       }

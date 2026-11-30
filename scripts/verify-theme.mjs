@@ -1328,6 +1328,23 @@ function featureProbeScript(url, done) {
             badge: getComputedStyle(badge).display,
         };
         await clearPref("userChrome.ui-no-urlbar-history-badge");
+        // The row whose result menu is open ([menu-trigger]) is filled like a
+        // selected row, edge to edge. Rows take no pointer events while the
+        // menu is open (162+), so :hover can't do it.
+        const rowFill = () => {
+            const cs = getComputedStyle(row);
+            return `${cs.backgroundColor} ${cs.backgroundClip}`;
+        };
+        row.setAttribute("selected", "");
+        const selectedFill = rowFill();
+        row.removeAttribute("selected");
+        const restFill = rowFill();
+        row.setAttribute("menu-trigger", "");
+        out.menuTriggerRow = {
+            selected: selectedFill,
+            rest: restFill,
+            trigger: rowFill(),
+        };
         row.remove();
 
         // Opt-in Chromium tab hover timing on an unselected tab: 300ms out,
@@ -2635,6 +2652,15 @@ function contractsFor(scenarioId, p) {
                 hb.mask === "none" &&
                 hb.badge === "none",
             `${String(hb.maskDefault).slice(0, 28)} -> ${hb.mask}, badge ${hb.badge}`,
+        );
+        // The row whose result menu is open is filled like a selected row.
+        const mt = f.menuTriggerRow || {};
+        add(
+            "urlbar-menu-trigger-row-fill",
+            !!mt.trigger &&
+                mt.trigger === mt.selected &&
+                mt.rest !== mt.selected,
+            `trigger ${mt.trigger}, selected ${mt.selected}, rest ${mt.rest}`,
         );
     }
 
