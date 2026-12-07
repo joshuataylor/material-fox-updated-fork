@@ -110,6 +110,16 @@
   }
 }
 
+// From 163 (Bug 2084655) the icon is a box around .toolbarbutton-icon-image,
+// which stays 16px whatever the box's padding. Fill the box, so the padding
+// above still gives a 20px icon (16px with ui-force-old-icons).
+#nav-bar
+  :is(#reload-button, #stop-button, #home-button)
+  .toolbarbutton-icon-image {
+  width: 100% !important;
+  height: 100% !important;
+}
+
 // lock (secure)
 #identity-box[pageproxystate="valid"] {
   &:is(.verifiedDomain, .mixedActiveBlocked) #identity-icon {
@@ -405,19 +415,24 @@ menupopup > menu::after {
   fill: get-var("icon-color-secondary") !important;
 }
 
-// nav bar account avatar icon
-#fxa-avatar-image {
+// nav bar account avatar icon. 163+ (Bug 2084655) has no #fxa-avatar-image:
+// the avatar is the button's own icon image.
+#fxa-avatar-image,
+#fxa-toolbar-menu-button .toolbarbutton-icon-image {
   // icon should be 20px, but we don't want to affect button size
   transform: scale(1.25) !important;
   border-radius: 50% !important;
 }
 
-:root:not([fxastatus="signedin"]) #fxa-avatar-image {
-  list-style-image: get-var("account-icon") !important;
-}
-
+:root:not([fxastatus="signedin"]) #fxa-avatar-image,
+:root:not([fxastatus="signedin"])
+  #fxa-toolbar-menu-button
+  .toolbarbutton-icon-image,
 :root[fxastatus="signedin"]:not([style*="--avatar-image-url"])
-  #fxa-avatar-image {
+  #fxa-avatar-image,
+:root[fxastatus="signedin"]:not([style*="--avatar-image-url"])
+  #fxa-toolbar-menu-button
+  .toolbarbutton-icon-image {
   list-style-image: get-var("account-icon") !important;
 }
 

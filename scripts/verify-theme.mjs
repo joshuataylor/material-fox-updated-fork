@@ -278,6 +278,54 @@ function probeScript() {
             const e = document.getElementById("nav-bar");
             return e ? e.getBoundingClientRect().height : null;
         })(),
+        // Rendered size of the reload and account icons, and the account
+        // icon's image. Up to 162 the icon is <image class="toolbarbutton-icon">
+        // (the account one #fxa-avatar-image), so its content box is the
+        // picture. From 163 (Bug 2084655) it is a box around
+        // .toolbarbutton-icon-image. The rect includes the account icon's
+        // scale(1.25).
+        toolbarIcons: (() => {
+            const picture = (button, oldSel) => {
+                const img = button?.querySelector(".toolbarbutton-icon-image");
+                if (img) return img;
+                return button?.querySelector(oldSel) || null;
+            };
+            const size = (e) => {
+                if (!e) return null;
+                const r = e.getBoundingClientRect();
+                const s = getComputedStyle(e);
+                const scale =
+                    s.transform === "none" ? 1 : new DOMMatrix(s.transform).a;
+                const px = (n) => parseFloat(s[n]) || 0;
+                const w =
+                    r.width -
+                    scale *
+                        (px("paddingLeft") +
+                            px("paddingRight") +
+                            px("borderLeftWidth") +
+                            px("borderRightWidth"));
+                const h =
+                    r.height -
+                    scale *
+                        (px("paddingTop") +
+                            px("paddingBottom") +
+                            px("borderTopWidth") +
+                            px("borderBottomWidth"));
+                return `${Math.round(w)}x${Math.round(h)}`;
+            };
+            const reload = picture(
+                document.getElementById("reload-button"),
+                ".toolbarbutton-icon",
+            );
+            const fxa =
+                document.getElementById("fxa-avatar-image") ||
+                picture(document.getElementById("fxa-toolbar-menu-button"));
+            return {
+                reload: size(reload),
+                account: size(fxa),
+                accountImage: fxa ? getComputedStyle(fxa).listStyleImage : null,
+            };
+        })(),
         // Background of the search-mode switcher's inner button (moz-button).
         switcherBackground: (() => {
             const sw = document.querySelector(".searchmode-switcher");
@@ -2190,6 +2238,21 @@ function contractsFor(scenarioId, p) {
             "navbar-height-38",
             p.navbarHeight !== null && Math.abs(p.navbarHeight - 38) <= 1,
             p.navbarHeight,
+        );
+        // The theme draws the reload and account icons at 20px in the 28px
+        // button, and the account icon is its own, not Firefox's avatar.
+        // 163 moved the picture into .toolbarbutton-icon-image (Bug 2084655),
+        // which shrank both to 16px and dropped the account icon.
+        const ti = p.toolbarIcons || {};
+        add(
+            "toolbar-icons-sized",
+            ti.reload === "20x20" && ti.account === "20x20",
+            `reload ${ti.reload}, account ${ti.account}`,
+        );
+        add(
+            "account-icon-themed",
+            /\/icons\/account\.svg"\)$/.test(ti.accountImage || ""),
+            ti.accountImage,
         );
         // The search-mode switcher is transparent, as the theme intends.
         const sb = parseColor(p.switcherBackground);
