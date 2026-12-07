@@ -9,3 +9,18 @@
     --toolbarbutton-icon-fill-attention: #{get-var("accent-color")} !important;
   }
 }
+
+// 163's save animation (Bug 2084639) hides #star-button and plays a sweep
+// masked with Firefox's own star, so mask it with the theme's.
+#star-button-animatable-box {
+  mask-image: get-var("star-icon") !important;
+}
+
+// 1ms, not 0: BookmarkingUI clears [animating] (which hides the star) on
+// animationend, and a zero duration never fires one.
+@media (-moz-pref("userChrome.ui-no-animation")) and (not (-moz-pref("userChrome.ui-force-animation"))) {
+  #star-button-box {
+    --bookmark-star-bloom-duration: 1ms !important;
+    --bookmark-star-sweep-duration: 1ms !important;
+  }
+}

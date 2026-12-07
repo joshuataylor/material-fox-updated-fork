@@ -326,6 +326,11 @@ function probeScript() {
                 accountImage: fxa ? getComputedStyle(fxa).listStyleImage : null,
             };
         })(),
+        // The mask of 163's bookmark save animation (Bug 2084639), null before.
+        starAnimationMask: (() => {
+            const e = document.getElementById("star-button-animatable-box");
+            return e ? getComputedStyle(e).maskImage : null;
+        })(),
         // Background of the search-mode switcher's inner button (moz-button).
         switcherBackground: (() => {
             const sw = document.querySelector(".searchmode-switcher");
@@ -2254,6 +2259,14 @@ function contractsFor(scenarioId, p) {
             /\/icons\/account\.svg"\)$/.test(ti.accountImage || ""),
             ti.accountImage,
         );
+        // The bookmark save animation hides the star and plays a masked
+        // sweep, so the mask is the theme's star, not Firefox's.
+        if (p.starAnimationMask !== null)
+            add(
+                "star-animation-theme-shape",
+                /\/icons\/star\.svg"\)$/.test(p.starAnimationMask || ""),
+                p.starAnimationMask,
+            );
         // The search-mode switcher is transparent, as the theme intends.
         const sb = parseColor(p.switcherBackground);
         add(
