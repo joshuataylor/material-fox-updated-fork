@@ -44,8 +44,15 @@
     ) !important;
   }
 
+  // The theme's menu icons are 24px SVGs. From 163 (Bug 2084655) the icon is
+  // a box around .toolbarbutton-icon-image, so the image needs the size too.
   .subviewbutton > .toolbarbutton-icon {
     width: 16px !important;
+
+    > .toolbarbutton-icon-image {
+      width: 16px !important;
+      height: 16px !important;
+    }
   }
 
   // fill menu icons

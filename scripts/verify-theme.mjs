@@ -326,6 +326,30 @@ function probeScript() {
                 accountImage: fxa ? getComputedStyle(fxa).listStyleImage : null,
             };
         })(),
+        // A menu row's icon, drawn from one of the theme's 24px SVGs. Built in
+        // the nav bar for the layout, then removed. Up to 162 the icon is the
+        // <image>, from 163 (Bug 2084655) the box's .toolbarbutton-icon-image.
+        menuIcon: (() => {
+            const ref = document.querySelector(
+                "#reload-button .toolbarbutton-icon-image, #reload-button .toolbarbutton-icon",
+            );
+            const base = (getComputedStyle(ref).listStyleImage.match(
+                /url\("(.*\/icons\/)/,
+            ) || [])[1];
+            const nav = document.getElementById("nav-bar");
+            if (!base || !nav) return null;
+            const b = document.createXULElement("toolbarbutton");
+            b.className = "subviewbutton subviewbutton-iconic";
+            b.setAttribute("image", `${base}history.svg`);
+            b.setAttribute("label", "probe");
+            nav.append(b);
+            const img =
+                b.querySelector(".toolbarbutton-icon-image") ||
+                b.querySelector(".toolbarbutton-icon");
+            const r = img.getBoundingClientRect();
+            b.remove();
+            return `${Math.round(r.width)}x${Math.round(r.height)}`;
+        })(),
         // The mask of 163's bookmark save animation (Bug 2084639), null before.
         starAnimationMask: (() => {
             const e = document.getElementById("star-button-animatable-box");
@@ -2296,6 +2320,9 @@ function contractsFor(scenarioId, p) {
             /\/icons\/account\.svg"\)$/.test(ti.accountImage || ""),
             ti.accountImage,
         );
+        // Menu icons at 16px, though the theme's SVGs are 24px (163 drew them
+        // at 24px in a 16px box).
+        add("menu-icon-16px", p.menuIcon === "16x16", p.menuIcon);
         // The bookmark save animation hides the star and plays a masked
         // sweep, so the mask is the theme's star, not Firefox's.
         if (p.starAnimationMask !== null)
