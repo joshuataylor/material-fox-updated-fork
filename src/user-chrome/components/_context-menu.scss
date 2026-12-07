@@ -5,8 +5,10 @@ $menu-side-paddings: 4px;
 //   (-moz-platform: linux),
 //   (-moz-platform: macos) {
 @media (-moz-platform: windows), (-moz-platform: linux) {
+  // The text selection actions panel is a one-row strip of buttons, a pill
+  // from 163 (Bug 2091863), so it keeps Firefox's own width and corners.
   menupopup,
-  panel:not(#autoscroller) {
+  panel:not(#autoscroller, #selection-shortcut-action-panel) {
     // menu container min width
     min-width: $menu-min-width !important;
 

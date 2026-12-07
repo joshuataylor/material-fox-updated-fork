@@ -331,6 +331,16 @@ function probeScript() {
             const e = document.getElementById("star-button-animatable-box");
             return e ? getComputedStyle(e).maskImage : null;
         })(),
+        // The text selection actions panel (a pill of buttons from 163,
+        // Bug 2091863). Computed while closed, null where it doesn't exist.
+        selectionPanel: (() => {
+            const e = document.getElementById(
+                "selection-shortcut-action-panel",
+            );
+            if (!e) return null;
+            const s = getComputedStyle(e);
+            return { minWidth: s.minWidth, radius: s.borderRadius };
+        })(),
         // Background of the search-mode switcher's inner button (moz-button).
         switcherBackground: (() => {
             const sw = document.querySelector(".searchmode-switcher");
@@ -2266,6 +2276,15 @@ function contractsFor(scenarioId, p) {
                 "star-animation-theme-shape",
                 /\/icons\/star\.svg"\)$/.test(p.starAnimationMask || ""),
                 p.starAnimationMask,
+            );
+        // The theme's 220px menu min-width (Windows, Linux) stretched the
+        // selection actions strip and squared its pill corners.
+        if (p.selectionPanel)
+            add(
+                "selection-panel-own-size",
+                p.selectionPanel.minWidth !== "220px" &&
+                    p.selectionPanel.radius !== "12px",
+                `min-width ${p.selectionPanel.minWidth}, radius ${p.selectionPanel.radius}`,
             );
         // The search-mode switcher is transparent, as the theme intends.
         const sb = parseColor(p.switcherBackground);
