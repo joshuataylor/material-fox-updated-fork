@@ -30,14 +30,16 @@
   color: get-var("text-primary") !important;
 }
 
-// URL popup icons
+// URL popup icons. Container rows and tab group rows (List All Tabs) keep
+// their own colour.
 #identity-popup,
 #permission-popup,
 #protections-popup,
 #trustpanel-popup,
 .popup-notification-icon,
 .permission-popup-permission-icon,
-.subviewbutton-iconic:not([class*="identity-color-"]) > .toolbarbutton-icon {
+.subviewbutton-iconic:not([class*="identity-color-"], .tab-group-icon)
+  > .toolbarbutton-icon {
   fill: get-var("icon-color-secondary") !important;
 }
 

@@ -341,6 +341,33 @@ function probeScript() {
             const s = getComputedStyle(e);
             return { minWidth: s.minWidth, radius: s.borderRadius };
         })(),
+        // A tab group row in List All Tabs has no src, like a tab without a
+        // favicon, but shows Firefox's group chicklet. Built off-screen:
+        // list-style-image computes without layout.
+        groupRowIcon: (() => {
+            const set = document.getElementById("mainPopupSet");
+            if (!set) return null;
+            const b = document.createXULElement("toolbarbutton");
+            b.className =
+                "all-tabs-button all-tabs-group-button subviewbutton subviewbutton-iconic tab-group-icon";
+            // Every variable Firefox may colour the chicklet from.
+            for (const v of [
+                "--tab-group-color",
+                "--tab-group-color-invert",
+                "--tab-group-background-color",
+            ])
+                b.style.setProperty(v, "rgb(1, 2, 3)");
+            set.append(b);
+            const icon =
+                b.querySelector(".toolbarbutton-icon-image") ||
+                b.querySelector(".toolbarbutton-icon");
+            const out = {
+                image: getComputedStyle(b).listStyleImage,
+                fill: icon ? getComputedStyle(icon).fill : null,
+            };
+            b.remove();
+            return out;
+        })(),
         // Background of the search-mode switcher's inner button (moz-button).
         switcherBackground: (() => {
             const sw = document.querySelector(".searchmode-switcher");
@@ -2277,6 +2304,14 @@ function contractsFor(scenarioId, p) {
                 /\/icons\/star\.svg"\)$/.test(p.starAnimationMask || ""),
                 p.starAnimationMask,
             );
+        // The theme's no-favicon globe is for tab rows only, not group rows.
+        const gr = p.groupRowIcon || {};
+        add(
+            "group-row-keeps-chicklet",
+            /tab-group-chicklet\.svg"\)$/.test(gr.image || "") &&
+                gr.fill === "rgb(1, 2, 3)",
+            `${gr.image} fill ${gr.fill}`,
+        );
         // The theme's 220px menu min-width (Windows, Linux) stretched the
         // selection actions strip and squared its pill corners.
         if (p.selectionPanel)

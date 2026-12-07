@@ -32,8 +32,9 @@
   }
 }
 
-// set no src icon for tab rows in "Search and manage tabs" ("List all tabs" before 160)
-.all-tabs-button:not([src]) {
+// set no src icon for tab rows in "Search and manage tabs" ("List all tabs" before 160).
+// Tab group rows have no src either, but carry Firefox's group-colour chicklet.
+.all-tabs-button:not([src], .tab-group-icon) {
   list-style-image: get-var("no-src-icon") !important;
   // fill: get-var("grey-600") !important;
   fill: get-var("icon-color-secondary") !important;
