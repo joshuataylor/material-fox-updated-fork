@@ -1982,6 +1982,30 @@ function featureProbeScript(url, done) {
             animated: closeAnimated,
             minHeight: closeMin === Infinity ? null : Math.round(closeMin),
         };
+        // A collapsed vertical group hides its tabs: display: none up to 163,
+        // a 0fr row with visibility: hidden from 164 (Bug 2084596), which the
+        // theme's fixed tab height and forced-visible parts held open.
+        const gTabs = [1, 2].map(() =>
+            gBrowser.addTrustedTab("about:blank", {
+                inBackground: true,
+                skipAnimation: true,
+            }),
+        );
+        const vGroup = gBrowser.addTabGroup(gTabs, { label: "verify-v" });
+        await waitFor(() => gTabs.every((t) => t.group === vGroup));
+        vGroup.collapsed = true;
+        await settled(() =>
+            gTabs.map((t) => t.getBoundingClientRect().height).join(),
+        );
+        out.verticalTab.groupCollapsed = gTabs.map((t) => ({
+            height: Math.round(t.getBoundingClientRect().height),
+            display: getComputedStyle(t).display,
+            icon: getComputedStyle(t.querySelector(".tab-icon-image"))
+                .visibility,
+            close: getComputedStyle(t.querySelector(".tab-close-button"))
+                .visibility,
+        }));
+        gBrowser.removeTabs(gTabs);
         gBrowser.removeTabs([v1, v2, vpin].filter((t) => t.isConnected));
         await waitFor(() => !v1.isConnected && !vpin.isConnected);
         Services.prefs.clearUserPref("sidebar.verticalTabs");
@@ -3080,6 +3104,24 @@ function contractsFor(scenarioId, p) {
             vClose.animated === false ||
                 (vClose.minHeight !== null && vClose.minHeight < 20),
             `animated ${vClose.animated}, smallest height ${vClose.minHeight}`,
+        );
+        // A collapsed vertical group's tabs take no room and paint nothing.
+        const vGroup = vt.groupCollapsed || [];
+        add(
+            "vertical-group-collapses",
+            vGroup.length > 0 &&
+                vGroup.every(
+                    (t) =>
+                        t.height === 0 &&
+                        (t.display === "none" ||
+                            (t.icon !== "visible" && t.close !== "visible")),
+                ),
+            vGroup
+                .map(
+                    (t) =>
+                        `${t.height}px ${t.display} icon ${t.icon} close ${t.close}`,
+                )
+                .join(", "),
         );
         add(
             "vertical-pinned-fills-cell",

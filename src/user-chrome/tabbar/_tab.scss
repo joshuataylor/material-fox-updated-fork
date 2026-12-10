@@ -247,6 +247,28 @@ html {
   }
 }
 
+// From 164 a collapsed vertical group keeps its hidden tabs in the layout, so
+// the collapse can animate: it shrinks their grid row to 0fr and hides them
+// with visibility (Bug 2084596), where 163 used display: none. Let the row
+// shrink, and have the parts the theme forces visible follow the tab, which
+// keeps Firefox's fade when browser.tabs.groups.animation.enabled is on.
+#tabbrowser-tabs[orient="vertical"]
+  tab-group[collapsed]
+  > .tabbrowser-tab:not([visuallyselected], [multiselected]) {
+  min-height: 0 !important;
+  overflow: clip !important;
+
+  > .tab-stack {
+    min-height: 0 !important;
+  }
+
+  .tab-background,
+  .tab-icon-image,
+  .tab-close-button {
+    visibility: inherit !important;
+  }
+}
+
 // The rest of the vertical strip (edelvarden/material-fox-updated#134).
 #tabbrowser-tabs[orient="vertical"] {
   // Pinned tabs are a grid of tiles above the list: let them fill their
