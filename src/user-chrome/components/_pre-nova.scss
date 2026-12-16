@@ -162,6 +162,14 @@
       ) !important;
       --info-bar-box-shadow: 0 1px 2px rgba(58, 57, 68, 0.1) !important;
       --info-bar-margin: 4px !important;
+      // Firefox 164 (Bug 2075638) paints the chrome background and text
+      // colour before these, and #notifications-toolbar sets them transparent
+      // and its first bar's top margin to 0. Both inherit into the bar.
+      --info-bar-chrome-background-color: var(
+        --info-bar-background-color
+      ) !important;
+      --info-bar-chrome-text-color: var(--info-bar-text-color) !important;
+      --info-bar-margin-block-start: var(--info-bar-margin) !important;
       // Firefox's blue info icon and the bar's inline padding from before
       // Nova (Nova makes the icon violet and the padding 12px).
       --icon-color-information: light-dark(

@@ -1001,6 +1001,18 @@ function featureProbeScript(url, done) {
             [{ label: "Secondary", callback: () => true }],
         );
         await pnNote.updateComplete;
+        // A window-level bar. Both it and the tab's bar above sit in
+        // #notifications-toolbar, which sets the bars' background and first
+        // top margin variables from 164 (Bug 2075638).
+        const pnWindowNote = await gNotificationBox.appendNotification(
+            "verify-theme-pre-nova-window",
+            {
+                label: "verify-theme",
+                priority: gNotificationBox.PRIORITY_INFO_MEDIUM,
+            },
+            [],
+        );
+        await pnWindowNote.updateComplete;
         // The bar's secondary button: a moz-button from 162, whose face is in
         // its shadow root, and a plain button before.
         const pnButton = pnNote.querySelector(".notification-button");
@@ -1028,6 +1040,10 @@ function featureProbeScript(url, done) {
                 .trim(),
             noteRadius: getComputedStyle(pnNote).borderTopLeftRadius,
             noteStripe: getComputedStyle(pnNote, "::before").display,
+            noteBackground: getComputedStyle(pnNote).backgroundColor,
+            windowNoteBackground:
+                getComputedStyle(pnWindowNote).backgroundColor,
+            windowNoteMargin: getComputedStyle(pnWindowNote).marginTop,
             sidebarRadius: getComputedStyle(
                 document.querySelector("#sidebar-box #sidebar"),
             ).borderTopLeftRadius,
@@ -1111,6 +1127,7 @@ function featureProbeScript(url, done) {
         await clearPref("userChrome.ui-pre-nova-look");
         SidebarController.hide();
         pnBox.removeNotification(pnNote, true);
+        gNotificationBox.removeNotification(pnWindowNote, true);
         pnSwatch.remove();
 
         // The bookmarks toolbar's drop indicator. Firefox moves it by the
@@ -2631,6 +2648,15 @@ function contractsFor(scenarioId, p) {
                     (pnPref.lwtheme || pnPref.frameImage === "none") &&
                     pnPref.switcherHeight === pnPref.switcherHeightProton,
                 `default ${JSON.stringify(pn.default)}, pref ${JSON.stringify(pnPref)}`,
+            );
+            // Both bars are painted cards, alike, and the first keeps its 4px
+            // top margin.
+            add(
+                "pref:pre-nova-window-bar",
+                parseColor(pnPref.windowNoteBackground)?.a > 0 &&
+                    pnPref.windowNoteBackground === pnPref.noteBackground &&
+                    pnPref.windowNoteMargin === "4px",
+                `window ${pnPref.windowNoteBackground} ${pnPref.windowNoteMargin}, tab ${pnPref.noteBackground}`,
             );
             // A notification bar's secondary button is filled and has no
             // outline, as without Nova. By default it is an outlined button.
