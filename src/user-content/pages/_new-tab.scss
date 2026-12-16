@@ -140,7 +140,11 @@
   // the page, so it reads the ordinary urlbar tokens and is already a pill in a
   // page (--urlbarview-border-radius is half the height). Set the colour tokens
   // and put the resting elevation back on its background layer.
-  moz-urlbar {
+  // Firefox 164 renames it <moz-newtab-searchbar> (Bug 2077531), a
+  // UrlbarInputBase subclass of its own. about:privatebrowsing keeps
+  // <moz-urlbar>.
+  moz-urlbar,
+  moz-newtab-searchbar {
     --urlbar-background-color: #{get-var("input-background-color")} !important;
     --urlbar-background-color-focus: #{get-var("input-background-color")} !important;
     --toolbar-field-text-color: #{get-var("text-primary")} !important;
@@ -250,7 +254,8 @@
   // searchbar shadow
   .search-wrapper .search-handoff-button,
   .search-wrapper input,
-  .search-wrapper moz-urlbar > .urlbar-background {
+  .search-wrapper moz-urlbar > .urlbar-background,
+  .search-wrapper moz-newtab-searchbar > .urlbar-background {
     box-shadow: get-var("search-input-shadow") !important;
   }
 
