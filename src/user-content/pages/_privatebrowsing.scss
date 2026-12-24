@@ -37,9 +37,29 @@
     font-weight: 400 !important;
   }
 
+  // Firefox draws this page dark whatever the system theme is, so the card is a
+  // tint of the page's own text colour. The light palette put its white text on
+  // pale blue.
   .info {
-    background-color: get-var("background-color-0") !important;
+    background-color: color-mix(
+      in srgb,
+      currentColor 12%,
+      transparent
+    ) !important;
     border-radius: 18px !important;
+  }
+
+  // The light palette's accent is too dark for links here. On body as well,
+  // because _variables-local.scss declares them there.
+  @include moz-pref-media("not userChrome.theme-default") {
+    @media (prefers-color-scheme: light) and (not (prefers-contrast)) {
+      html.private,
+      html.private body {
+        --link-color: #{cm(white, get-var("accent-color"), 0.4)} !important;
+        --link-color-hover: #{cm(white, get-var("accent-color"), 0.3)} !important;
+        --link-color-active: #{cm(white, get-var("accent-color"), 0.3)} !important;
+      }
+    }
   }
 
   .fake-caret {

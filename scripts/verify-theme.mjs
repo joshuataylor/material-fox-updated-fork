@@ -1741,6 +1741,76 @@ function featureProbeScript(url, done) {
         };
         await clearPref("userChrome.ui-no-inactive-titlebar");
         otherWindow.close();
+
+        // about:privatebrowsing, which Firefox always draws dark: its info
+        // card and link stay readable under a light system theme, and the
+        // search bar (<moz-urlbar> on Nightly 164+, else the handoff box) has
+        // the theme's colours. A content-process page, so a frame script
+        // reads it.
+        const privateWindow = OpenBrowserWindow({ private: true });
+        await event(privateWindow, "load", 10000);
+        const readPrivatePage = () =>
+            new Promise((resolve) => {
+                const name = "verify-theme:private-page";
+                const mm =
+                    privateWindow.gBrowser?.selectedBrowser?.messageManager;
+                if (!mm) return resolve(null);
+                const timer = setTimeout(() => resolve(null), 1000);
+                mm.addMessageListener(name, function listener(m) {
+                    mm.removeMessageListener(name, listener);
+                    clearTimeout(timer);
+                    resolve(m.data);
+                });
+                const read = (content, send) => {
+                    const doc = content.document;
+                    const style = (sel) => {
+                        const el = doc.querySelector(sel);
+                        return el && content.getComputedStyle(el);
+                    };
+                    const info = style(".info");
+                    const link = style("#private-browsing-myths");
+                    const root = content.getComputedStyle(doc.documentElement);
+                    const bar = style("moz-urlbar");
+                    const inPage = !!bar && bar.display !== "none";
+                    const probe = doc.createElement("span");
+                    probe.style.color = "var(--md-input-background-color)";
+                    doc.body?.append(probe);
+                    const themeInput =
+                        doc.body && content.getComputedStyle(probe).color;
+                    probe.remove();
+                    send({
+                        ready:
+                            doc.readyState === "complete" && !!info && !!link,
+                        canvas: root.backgroundColor,
+                        info: info?.backgroundColor,
+                        infoText: info?.color,
+                        link: link?.color,
+                        inPage,
+                        themeInput,
+                        bar: inPage
+                            ? style("moz-urlbar .urlbar-background")
+                                  ?.backgroundColor
+                            : null,
+                        barText: inPage
+                            ? style("moz-urlbar .urlbar-input")?.color
+                            : null,
+                    });
+                };
+                mm.loadFrameScript(
+                    `data:,${encodeURIComponent(`(${read})(content, (data) => sendAsyncMessage("${name}", data))`)}`,
+                    false,
+                );
+            });
+        for (let i = 0; i < 40; i++) {
+            out.privatePage = await readPrivatePage();
+            if (
+                out.privatePage?.ready &&
+                (!out.privatePage.inPage || out.privatePage.bar)
+            )
+                break;
+            await new Promise((r) => setTimeout(r, 250));
+        }
+        privateWindow.close();
         window.focus();
         await waitFor(
             () => !document.documentElement.matches(":-moz-window-inactive"),
@@ -2632,6 +2702,29 @@ function contractsFor(scenarioId, p) {
                 `duration ${nd.default} -> ${nd.pref}, settled ${nd.settled}, opacity ${nd.opacity}`,
             );
         }
+        // about:privatebrowsing is always dark, whatever the palette.
+        const page = f.privatePage;
+        const over = (top, bottom) => {
+            const [t, b] = [parseColor(top), parseColor(bottom)];
+            if (!t || !b) return null;
+            const mix = (x, y) => Math.round(x * t.a + y * (1 - t.a));
+            const out = {
+                r: mix(t.r, b.r),
+                g: mix(t.g, b.g),
+                b: mix(t.b, b.b),
+            };
+            return `rgb(${out.r}, ${out.g}, ${out.b})`;
+        };
+        const ppCard = over(page?.info, page?.canvas);
+        const ppRatio = (fg) =>
+            contrast(parseColor(over(fg, ppCard)), parseColor(ppCard));
+        add(
+            "private-page-info-contrast",
+            !!page?.ready &&
+                ppRatio(page.infoText) >= 4.5 &&
+                ppRatio(page.link) >= 4.5,
+            `text ${ppRatio(page?.infoText)?.toFixed(2)}:1, link ${ppRatio(page?.link)?.toFixed(2)}:1, card ${page?.info} on ${page?.canvas}`,
+        );
         const nm = f.noAnimationMotion;
         if (nm) {
             const zero = (v) => !v || parseFloat(v) === 0;
