@@ -1039,7 +1039,15 @@ function featureProbeScript(url, done) {
                 .getPropertyValue("--urlbarview-separator-char")
                 .trim(),
             noteRadius: getComputedStyle(pnNote).borderTopLeftRadius,
-            noteStripe: getComputedStyle(pnNote, "::before").display,
+            // Its box and paint: display alone reads "block" even when the
+            // pseudo-element has no content and draws nothing (164).
+            noteStripe: (({ content, width, backgroundImage }) =>
+                content !== "none" && backgroundImage !== "none"
+                    ? width
+                    : `none (content ${content}, image ${backgroundImage})`)(
+                getComputedStyle(pnNote, "::before"),
+            ),
+            noteShadow: getComputedStyle(pnNote).boxShadow,
             noteBackground: getComputedStyle(pnNote).backgroundColor,
             windowNoteBackground:
                 getComputedStyle(pnWindowNote).backgroundColor,
@@ -2641,7 +2649,8 @@ function contractsFor(scenarioId, p) {
                 pn.default?.separator !== pnPref.separator &&
                     pnPref.separator?.startsWith('"\\2014"') &&
                     pnPref.noteRadius === "4px" &&
-                    pnPref.noteStripe === "block" &&
+                    pnPref.noteStripe === "2px" &&
+                    pnPref.noteShadow !== "none" &&
                     pnPref.sidebarRadius === "8px" &&
                     parseColor(pnPref.sidebarBoxBackground)?.a === 0 &&
                     Math.abs(pnPref.noteIconOffset) <= 1 &&

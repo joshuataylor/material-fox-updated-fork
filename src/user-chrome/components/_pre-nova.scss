@@ -160,7 +160,6 @@
         white,
         rgb(66, 65, 77)
       ) !important;
-      --info-bar-box-shadow: 0 1px 2px rgba(58, 57, 68, 0.1) !important;
       --info-bar-margin: 4px !important;
       // Firefox 164 (Bug 2075638) paints the chrome background and text
       // colour before these, and #notifications-toolbar sets them transparent
@@ -182,8 +181,45 @@
       // Proton's --border-radius-small. Nova makes the token 8px.
       border-radius: 4px !important;
 
+      // The accent stripe, shadow and neutral border as Firefox drew them up
+      // to 163. 164 deletes those rules (Bug 2098366), so they are spelt out.
+      position: relative !important;
+
       &::before {
+        content: "" !important;
         display: block !important;
+        position: absolute !important;
+        top: 0 !important;
+        inset-inline-start: 0 !important;
+        width: 2px !important;
+        height: 100% !important;
+        border-start-start-radius: 4px !important;
+        border-end-start-radius: 4px !important;
+      }
+
+      @media (prefers-contrast) {
+        &::before {
+          background-color: CanvasText !important;
+        }
+      }
+
+      @media not (prefers-contrast) {
+        --message-bar-border-color: color-mix(
+          in srgb,
+          currentColor 9%,
+          transparent
+        ) !important;
+
+        box-shadow: 0 1px 2px rgba(58, 57, 68, 0.1) !important;
+
+        &::before {
+          background-image: linear-gradient(
+            0deg,
+            #9059ff 0%,
+            #ff4aa2 52.08%,
+            #ffbd4f 100%
+          ) !important;
+        }
       }
 
       // No outline on the buttons. Nova's tokens set --button-border to
