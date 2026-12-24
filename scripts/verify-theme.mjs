@@ -2258,6 +2258,9 @@ function featureProbeScript(url, done) {
         menu.openPopup(document.getElementById("PanelUI-menu-button"));
         await menuShown;
         item.setAttribute("_moz-menuactive", "true");
+        // 164+ fades the highlight in: read where it ends up.
+        getComputedStyle(item).backgroundColor;
+        item.getAnimations().forEach((a) => a.finish());
         const itemLabel = item.querySelector(".menu-text") || item;
         out.menuHover = {
             open: menu.state === "open",
