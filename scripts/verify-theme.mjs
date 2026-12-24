@@ -434,6 +434,16 @@ function probeScript() {
                 whiteColor: resolveColor("var(--md-background-color-100)"),
                 chipBackground: getComputedStyle(chip).backgroundColor,
             };
+            // While the results collapse (164+), [open] is gone and
+            // [popover-open] is not: the top half keeps its open shadow.
+            const focused = urlbar.getAttribute("focused");
+            urlbar.removeAttribute("open");
+            // Firefox drops [popover-open] with [open] when no view is up.
+            urlbar.setAttribute("popover-open", "true");
+            urlbar.setAttribute("focused", "true");
+            out.closingTopShadow = getComputedStyle(top).boxShadow;
+            if (focused === null) urlbar.removeAttribute("focused");
+            else urlbar.setAttribute("focused", focused);
             const restore = (el, name, val) =>
                 val === null
                     ? el.removeAttribute(name)
@@ -2473,6 +2483,11 @@ function contractsFor(scenarioId, p) {
             "urlbar-halves-same-shadow",
             !!u.viewShadow && u.topShadow === u.viewShadow,
             `top ${u.topShadow} | results ${u.viewShadow}`,
+        );
+        add(
+            "urlbar-closing-keeps-shadow",
+            !!u.viewShadow && u.closingTopShadow === u.viewShadow,
+            `top ${u.closingTopShadow} | results ${u.viewShadow}`,
         );
         const blurs = [
             ...String(u.viewShadow).matchAll(

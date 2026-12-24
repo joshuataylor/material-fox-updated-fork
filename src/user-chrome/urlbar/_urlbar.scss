@@ -180,7 +180,10 @@ html {
   }
 }
 
-#urlbar:not([open])[focused] .urlbar-background {
+// From 164 the results collapse for 90ms after [open] goes (Bug 2084637), and
+// [popover-open] stays until they are gone. The top half keeps its open look
+// for as long, or the two halves come apart.
+#urlbar:not([open], [popover-open])[focused] .urlbar-background {
   box-shadow: none !important;
 }
 
@@ -310,12 +313,12 @@ html {
   transition-timing-function: get-var("point-to-point") !important;
 }
 
-#urlbar:not([focused], [open]):hover .urlbar-background,
+#urlbar:not([focused], [open], [popover-open]):hover .urlbar-background,
 #searchbar:hover {
   background-color: get-var("urlbar-background-color-hover") !important;
 }
 
-#urlbar:is([open], [focused]) .urlbar-background {
+#urlbar:is([open], [popover-open], [focused]) .urlbar-background {
   transition-duration: 0s !important;
 }
 
