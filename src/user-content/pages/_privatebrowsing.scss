@@ -94,6 +94,28 @@
       )} !important;
   }
 
+  // Firefox 164 Nightly shows <moz-urlbar>, the address bar component, instead
+  // of the box above (browser.urlbar.aboutprivatebrowsing.featureGate, Bug
+  // 2105407). Same colours and height as that box. The page is always dark, so
+  // under a light system theme the bar needs its own color-scheme for the parts
+  // Firefox colours with light-dark().
+  .search-inner-wrapper {
+    --urlbar-height: 44px !important;
+  }
+
+  moz-urlbar {
+    --urlbar-background-color: #{get-var("input-background-color")} !important;
+    --urlbar-background-color-focus: #{get-var("input-background-color")} !important;
+    --toolbar-field-text-color: #{get-var("text-primary")} !important;
+    --toolbar-field-text-color-focus: #{get-var("text-primary")} !important;
+    --toolbar-field-border-color: transparent !important;
+    --toolbar-field-border-color-focus: #{get-var("accent-color")} !important;
+
+    @media (prefers-color-scheme: light) {
+      color-scheme: light !important;
+    }
+  }
+
   // promo card
   .promo-visible {
     background-color: get-var("background-color-0") !important;

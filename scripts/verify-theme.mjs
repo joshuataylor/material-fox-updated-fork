@@ -2725,6 +2725,15 @@ function contractsFor(scenarioId, p) {
                 ppRatio(page.link) >= 4.5,
             `text ${ppRatio(page?.infoText)?.toFixed(2)}:1, link ${ppRatio(page?.link)?.toFixed(2)}:1, card ${page?.info} on ${page?.canvas}`,
         );
+        if (page?.inPage) {
+            add(
+                "private-page-searchbar-themed",
+                sameColor(parseColor(page.bar), parseColor(page.themeInput)) &&
+                    contrast(parseColor(page.barText), parseColor(page.bar)) >=
+                        4.5,
+                `bar ${page.bar} (want ${page.themeInput}), text ${page.barText}`,
+            );
+        }
         const nm = f.noAnimationMotion;
         if (nm) {
             const zero = (v) => !v || parseFloat(v) === 0;
