@@ -137,8 +137,9 @@
   margin-block-start: 0 !important;
 }
 
-// set secondary text color
+// set secondary text color (.urlbarView-reason is "Sponsored" and the like, 164)
 .urlbarView-title-separator,
+.urlbarView-reason,
 .urlbarView-action {
   color: get-var("text-secondary") !important;
 }
