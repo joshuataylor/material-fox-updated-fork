@@ -318,3 +318,13 @@ html {
 #urlbar:is([open], [focused]) .urlbar-background {
   transition-duration: 0s !important;
 }
+
+// userChrome.ui-no-animation also stops the results sliding open and closed
+// (Firefox 164, Bug 2084637). 0s is safe: Firefox does the same under reduced
+// motion, and closes the view at once when there is no transition to wait for.
+@media (-moz-pref("userChrome.ui-no-animation")) and (not (-moz-pref("userChrome.ui-force-animation"))) {
+  #urlbar {
+    --urlbar-motion-duration-enter: 0s !important;
+    --urlbar-motion-duration-exit: 0s !important;
+  }
+}

@@ -903,6 +903,56 @@ function featureProbeScript(url, done) {
             );
         }
 
+        // userChrome.ui-no-animation also stops the address bar's results
+        // sliding open and closed and the hover fade of buttons and menu
+        // items (164+). Firefox zeroes the first under reduced motion, so ask
+        // for motion while reading.
+        const motionTokens = () => {
+            const read = (el, name) =>
+                getComputedStyle(el).getPropertyValue(name).trim();
+            const bar = document.getElementById("urlbar");
+            return {
+                enter: read(bar, "--urlbar-motion-duration-enter"),
+                exit: read(bar, "--urlbar-motion-duration-exit"),
+                hover: read(
+                    document.documentElement,
+                    "--toolbarbutton-motion-duration-hover",
+                ),
+                menu: read(
+                    document.documentElement,
+                    "--panel-menuitem-motion-duration-hover",
+                ),
+            };
+        };
+        if (motionTokens().enter) {
+            const reducedMq = matchMedia("(prefers-reduced-motion: reduce)");
+            const reducedPref = Services.prefs.prefHasUserValue(
+                "ui.prefersReducedMotion",
+            )
+                ? Services.prefs.getIntPref("ui.prefersReducedMotion")
+                : null;
+            Services.prefs.setIntPref("ui.prefersReducedMotion", 0);
+            await waitFor(() => !reducedMq.matches);
+            const motionDefault = motionTokens();
+            await setPref("userChrome.ui-no-animation");
+            await waitFor(
+                () => motionTokens().enter !== motionDefault.enter,
+                2000,
+            );
+            out.noAnimationMotion = {
+                default: motionDefault,
+                pref: motionTokens(),
+            };
+            await clearPref("userChrome.ui-no-animation");
+            if (reducedPref === null)
+                Services.prefs.clearUserPref("ui.prefersReducedMotion");
+            else
+                Services.prefs.setIntPref(
+                    "ui.prefersReducedMotion",
+                    reducedPref,
+                );
+        }
+
         // The form autocomplete popup (form history, logins, addresses, a
         // <datalist>) highlights the rounded <autocomplete-row-item> inside
         // the selected row, not the square row itself, and keeps the row's
@@ -2562,6 +2612,15 @@ function contractsFor(scenarioId, p) {
                     nd.settled === true &&
                     nd.opacity === "1",
                 `duration ${nd.default} -> ${nd.pref}, settled ${nd.settled}, opacity ${nd.opacity}`,
+            );
+        }
+        const nm = f.noAnimationMotion;
+        if (nm) {
+            const zero = (v) => !v || parseFloat(v) === 0;
+            add(
+                "pref:no-animation-motion",
+                !zero(nm.default.enter) && Object.values(nm.pref).every(zero),
+                `${JSON.stringify(nm.default)} -> ${JSON.stringify(nm.pref)}`,
             );
         }
         // userChrome.ui-no-urlbar-overhang keeps the open surface flush with

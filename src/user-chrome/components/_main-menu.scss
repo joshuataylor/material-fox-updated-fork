@@ -429,5 +429,11 @@
     --panel-subview-motion-duration-exit: 1ms !important;
     --panel-subview-motion-duration-parent-exit: 1ms !important;
     --panel-subview-motion-duration-fade-reduced: 1ms !important;
+    // The hover fade and pressed icon of toolbar buttons (164, Bug 2084655),
+    // and the hover fade of menu items, which reads the first (Bug 2103422).
+    // Nothing waits for these to end, so 0s is fine.
+    --toolbarbutton-motion-duration-hover: 0s !important;
+    --toolbarbutton-motion-duration-press: 0s !important;
+    --toolbarbutton-motion-duration-release: 0s !important;
   }
 }
