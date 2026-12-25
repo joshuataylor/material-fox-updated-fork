@@ -435,5 +435,25 @@
     --toolbarbutton-motion-duration-hover: 0s !important;
     --toolbarbutton-motion-duration-press: 0s !important;
     --toolbarbutton-motion-duration-release: 0s !important;
+    // Panels and menus opening and closing, and the tab hover preview, which
+    // has its own token from 163. Firefox opens or closes a popup straight
+    // away when it has no transition to wait for.
+    --panel-motion-duration-enter: 0s !important;
+    --panel-motion-duration-exit: 0s !important;
+    --panel-motion-duration-fade: 0s !important;
+    --tab-preview-motion-duration-enter: 0s !important;
+    // The text and tick of the confirmation hint (163). How long the hint
+    // stays up is a separate token.
+    --confirmation-hint-motion-duration-enter: 0s !important;
+    --confirmation-hint-motion-checkmark-draw-duration: 0s !important;
+    // The sidebar and its launcher. 1ms, because vertical tabs opening and
+    // closing use the first two and wait for their transitionend. Expand on
+    // hover has its own, which Firefox sets inline from a pref.
+    --sidebar-motion-duration-enter: 1ms !important;
+    --sidebar-motion-duration-exit: 1ms !important;
+    --sidebar-panel-motion-duration-enter: 1ms !important;
+    --sidebar-panel-motion-duration-exit: 1ms !important;
+    --sidebar-panel-content-motion-duration-fade: 1ms !important;
+    --sidebar-expand-on-hover-duration: 1ms !important;
   }
 }

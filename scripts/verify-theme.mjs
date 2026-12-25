@@ -913,28 +913,37 @@ function featureProbeScript(url, done) {
             );
         }
 
-        // userChrome.ui-no-animation also stops the address bar's results
-        // sliding open and closed and the hover fade of buttons and menu
-        // items (164+). Firefox zeroes the first under reduced motion, so ask
-        // for motion while reading.
+        // userChrome.ui-no-animation also stops Firefox's own motion: panels,
+        // the sidebar, the confirmation hint (163+), the address bar's results
+        // and the hover fade of buttons and menu items (164+). Firefox zeroes
+        // some of it under reduced motion, so ask for motion while reading.
         const motionTokens = () => {
             const read = (el, name) =>
                 getComputedStyle(el).getPropertyValue(name).trim();
             const bar = document.getElementById("urlbar");
-            return {
-                enter: read(bar, "--urlbar-motion-duration-enter"),
-                exit: read(bar, "--urlbar-motion-duration-exit"),
-                hover: read(
-                    document.documentElement,
-                    "--toolbarbutton-motion-duration-hover",
-                ),
-                menu: read(
-                    document.documentElement,
-                    "--panel-menuitem-motion-duration-hover",
-                ),
+            const tokens = {
+                "urlbar-enter": read(bar, "--urlbar-motion-duration-enter"),
+                "urlbar-exit": read(bar, "--urlbar-motion-duration-exit"),
             };
+            for (const name of [
+                "toolbarbutton-motion-duration-hover",
+                "panel-menuitem-motion-duration-hover",
+                "panel-motion-duration-enter",
+                "panel-motion-duration-exit",
+                "panel-motion-duration-fade",
+                "tab-preview-motion-duration-enter",
+                "confirmation-hint-motion-duration-enter",
+                "confirmation-hint-motion-checkmark-draw-duration",
+                "sidebar-motion-duration-enter",
+                "sidebar-motion-duration-exit",
+                "sidebar-panel-motion-duration-enter",
+                "sidebar-panel-motion-duration-exit",
+                "sidebar-panel-content-motion-duration-fade",
+            ])
+                tokens[name] = read(document.documentElement, `--${name}`);
+            return tokens;
         };
-        if (motionTokens().enter) {
+        {
             const reducedMq = matchMedia("(prefers-reduced-motion: reduce)");
             const reducedPref = Services.prefs.prefHasUserValue(
                 "ui.prefersReducedMotion",
@@ -946,7 +955,9 @@ function featureProbeScript(url, done) {
             const motionDefault = motionTokens();
             await setPref("userChrome.ui-no-animation");
             await waitFor(
-                () => motionTokens().enter !== motionDefault.enter,
+                () =>
+                    motionTokens()["panel-motion-duration-enter"] !==
+                    motionDefault["panel-motion-duration-enter"],
                 2000,
             );
             out.noAnimationMotion = {
@@ -2736,11 +2747,19 @@ function contractsFor(scenarioId, p) {
         }
         const nm = f.noAnimationMotion;
         if (nm) {
-            const zero = (v) => !v || parseFloat(v) === 0;
+            // At most 1ms, where Firefox waits for a transitionend. A token
+            // the build doesn't have reads as "".
+            const still = (v) =>
+                !v || parseFloat(v) * (v.endsWith("ms") ? 1 : 1000) <= 1;
+            const moving = Object.keys(nm.pref).filter(
+                (k) => !still(nm.pref[k]),
+            );
             add(
                 "pref:no-animation-motion",
-                !zero(nm.default.enter) && Object.values(nm.pref).every(zero),
-                `${JSON.stringify(nm.default)} -> ${JSON.stringify(nm.pref)}`,
+                !still(nm.default["panel-motion-duration-enter"]) &&
+                    !still(nm.default["sidebar-motion-duration-enter"]) &&
+                    moving.length === 0,
+                `still moving: ${moving.map((k) => `${k} ${nm.pref[k]}`).join(", ") || "none"}, default ${JSON.stringify(nm.default)}`,
             );
         }
         // userChrome.ui-no-urlbar-overhang keeps the open surface flush with
