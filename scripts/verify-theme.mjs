@@ -1081,6 +1081,37 @@ function featureProbeScript(url, done) {
         window.resizeTo(1280, 800);
         await waitFor(() => window.outerWidth === 1280 && fb.hidden);
 
+        // The app menu's "restart to update" banner has its pulse centred on
+        // the icon.
+        AppMenuNotifications.showNotification(
+            "update-restart",
+            { callback() {} },
+            null,
+            { dismissed: true },
+        );
+        const appMenu = document.getElementById("appMenu-popup");
+        PanelUI.show();
+        await waitFor(() => appMenu.state === "open", 5000);
+        const restartBanner = document.getElementById("appMenu-update-banner");
+        const middleOf = (el) => {
+            const { x, y, width: w, height: h } = el.getBoundingClientRect();
+            return [x + w / 2, y + h / 2];
+        };
+        const pulse = restartBanner.querySelector(
+            ".appMenu-update-banner-pulse-ring",
+        );
+        const restartIcon = restartBanner.querySelector(".toolbarbutton-icon");
+        await settled(() => middleOf(restartIcon));
+        out.restartBanner = {
+            open: appMenu.state === "open",
+            icon: middleOf(restartIcon),
+            ring: middleOf(pulse),
+        };
+        const restartMenuHidden = event(appMenu, "popuphidden");
+        PanelUI.hide();
+        await restartMenuHidden;
+        AppMenuNotifications.removeNotification("update-restart");
+
         // An unselected tab's text takes the theme's inactive colour from the
         // tab. Nova's --tab-text-color (the toolbar text colour) on
         // .tab-content blocked it.
@@ -3007,6 +3038,13 @@ function contractsFor(scenarioId, p) {
             "findbar-top-right-clears-devtools",
             fd.toolbox === 400 && fd.right <= fd.page,
             `bar ends at ${fd.right}, page at ${fd.page}, toolbox ${fd.toolbox}px`,
+        );
+        // The update banner's pulse is centred on its icon.
+        const rb = f.restartBanner || {};
+        add(
+            "update-banner-pulse-centred",
+            rb.open && rb.icon.every((v, i) => Math.abs(v - rb.ring[i]) <= 1),
+            `icon ${rb.icon}, ring ${rb.ring}`,
         );
         const tr = f.findbarTopRight || {};
         add(

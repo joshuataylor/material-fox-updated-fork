@@ -17,6 +17,16 @@
     border-radius: 6px !important;
   }
 
+  // The "restart to update" banner's pulse, centred on the icon. Firefox
+  // places it by its own banner padding, not the padding above.
+  .appMenu-update-banner-pulse-ring {
+    inset-inline-start: 4px !important;
+
+    .panel-banner-item:not([no-description]) > & {
+      inset-block-start: 6px !important;
+    }
+  }
+
   #appMenu-zoom-controls > .toolbarbutton-text,
   .widget-overflow-list
     .toolbarbutton-1:not(.toolbarbutton-combined)
