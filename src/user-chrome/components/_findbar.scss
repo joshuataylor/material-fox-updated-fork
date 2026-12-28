@@ -505,7 +505,9 @@ $-checkbox-selectors: (
 // ============================================================================
 @include moz-pref-media("userChrome.ui-findbar-top-right") {
   .browserContainer > findbar {
-    grid-area: 1 / 1 / -1 / -1 !important;
+    // The page's own cell of the .browserContainer grid. The whole grid also
+    // holds DevTools, which covered half the bar when docked to the right.
+    grid-area: browserstack !important;
     position: absolute !important;
     contain: content !important;
     max-height: 45px !important;

@@ -1045,6 +1045,24 @@ function featureProbeScript(url, done) {
             right: fr.right,
             windowWidth: window.innerWidth,
         };
+        // With DevTools docked to the right the bar stays over the page. A
+        // stand-in with the toolbox's class takes its place in the grid.
+        window.resizeTo(1280, 800);
+        await waitFor(() => window.outerWidth === 1280);
+        const container = gBrowser.getBrowserContainer();
+        const toolbox = document.createXULElement("box");
+        toolbox.className = "devtools-toolbox-iframe docked-right";
+        toolbox.style.width = "400px";
+        container.append(toolbox);
+        await settled(() => fb.getBoundingClientRect().toJSON());
+        out.findbarDevTools = {
+            right: fb.getBoundingClientRect().right,
+            page: container
+                .querySelector(".browserStack")
+                .getBoundingClientRect().right,
+            toolbox: toolbox.getBoundingClientRect().width,
+        };
+        toolbox.remove();
         await clearPref("userChrome.ui-findbar-top-right");
         fb.close(true);
         window.resizeTo(1280, 800);
@@ -2957,6 +2975,13 @@ function contractsFor(scenarioId, p) {
                 `default ${JSON.stringify(sd)}, pref ${JSON.stringify(ss)}`,
             );
         }
+        // The top-right find bar stays clear of DevTools docked to the right.
+        const fd = f.findbarDevTools || {};
+        add(
+            "findbar-top-right-clears-devtools",
+            fd.toolbox === 400 && fd.right <= fd.page,
+            `bar ends at ${fd.right}, page at ${fd.page}, toolbox ${fd.toolbox}px`,
+        );
         const tr = f.findbarTopRight || {};
         add(
             "findbar-top-right-fits",
