@@ -39,6 +39,11 @@ menulist > menupopup {
 
   --panel-border-color: #{get-var("menu-border-color")} !important;
   --panel-border-radius: 4px !important;
+}
+
+// Firefox puts [customoptionstyling] on a page's <select> dropdown when the
+// page sets its colours, so leave those alone.
+menulist > menupopup:not([customoptionstyling]) {
   --panel-background: #{get-var("input-background-color")} !important;
   --panel-background-color: #{get-var("input-background-color")} !important;
   --panel-color: #{get-var("text-primary")} !important;

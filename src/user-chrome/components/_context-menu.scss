@@ -126,7 +126,11 @@ $menu-side-paddings: 4px;
   menuitem {
     &[disabled] {
       background-color: transparent !important;
-      color: get-var("text-disabled") !important;
+
+      // not on the page's own background (see #ContentSelectDropdown below)
+      &:not(:where(menupopup[customoptionstyling] > *)) {
+        color: get-var("text-disabled") !important;
+      }
     }
 
     // on hover
@@ -164,21 +168,21 @@ $menu-side-paddings: 4px;
   }
 }
 
-// fix dropdown menu background color override
-arrowscrollbox {
-  background-image: none !important;
-}
-
 @include moz-pref-media("not userChrome.theme-default") {
-  // fix menu item double background color
-  menuitem,
+  // fix menu item double background color. An option in a page's <select>
+  // keeps the background the page gave it: its text colour comes through
+  // either way, so clearing the background left white text on white.
+  menuitem:not(:where(#ContentSelectDropdown *)),
   menu {
     background: transparent !important;
 
     &:hover {
       background: transparent !important;
     }
+  }
 
+  menuitem,
+  menu {
     &[_moz-menuactive]:is([disabled]) {
       background: transparent !important;
     }
@@ -198,6 +202,27 @@ arrowscrollbox {
         get-var("menu-background-color-hover"),
         0.5
       ) !important;
+    }
+  }
+}
+
+// A page's <select> dropdown (#ContentSelectDropdown) where the page coloured
+// the <select> itself: Firefox marks the popup [customoptionstyling] and draws
+// the page's background as an image over -moz-Combobox. Only Windows honours
+// page colours by default (dom.forms.select.customstyling).
+#ContentSelectDropdown > menupopup[customoptionstyling] {
+  // the box's own colour, which shows through a translucent page background
+  --arrowpanel-background: -moz-Combobox !important;
+
+  // The page's text colour may not be readable on the theme's hover colour, so
+  // the highlighted option sets both.
+  > menuitem[_moz-menuactive]:not([disabled]) {
+    background: SelectedItem !important;
+    color: SelectedItemText !important;
+
+    @include moz-pref-media("not userChrome.theme-default") {
+      background: get-var("accent-color") !important;
+      color: get-var("text-on-accent") !important;
     }
   }
 }

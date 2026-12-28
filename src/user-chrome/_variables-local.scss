@@ -98,8 +98,9 @@
   //
   // Leave out the panels that pair their own text colour with their own background (the "Saved to bookmarks"
   // hint on the accent colour, Ctrl+Tab's grey, the date picker's Field), or the hint's text turns light-on-light.
+  // The same goes for a <select> dropdown the page has coloured ([customoptionstyling]).
   @media (-moz-platform: windows), (-moz-platform: linux) {
-    menupopup,
+    menupopup:not([customoptionstyling]),
     panel:not(#confirmation-hint, #ctrlTab-panel, #DateTimePickerPanel) {
       --arrowpanel-color: #{get-var("text-primary")} !important;
       --panel-text-color: #{get-var("text-primary")} !important;

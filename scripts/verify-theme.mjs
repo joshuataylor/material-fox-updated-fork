@@ -2361,6 +2361,68 @@ function featureProbeScript(url, done) {
         menu.hidePopup();
         menu.remove();
 
+        // A page's <select> dropdown keeps the colours the page set, on the
+        // <select> itself or on its options, and a plain one gets the
+        // theme's. Only Windows honours page colours by default, so turn that
+        // on. (Our menu rules used to clear an option's background and leave
+        // its text colour: white on white.)
+        const styling = "dom.forms.select.customstyling";
+        Services.prefs.setBoolPref(styling, true);
+        const colours =
+            "background: rgb(34, 34, 34); color: rgb(255, 255, 255)";
+        const selectPage = `data:text/html,${encodeURIComponent(
+            `<!doctype html><title>selects</title>
+            <select id="plain"><option>a<option>b</select>
+            <select id="select" style="${colours}"><option>a<option>b</select>
+            <select id="options"><option style="${colours}">a<option style="${colours}">b</select>`,
+        )}`;
+        const selectTab = gBrowser.addTab(selectPage, {
+            triggeringPrincipal: system,
+            skipAnimation: true,
+        });
+        gBrowser.selectedTab = selectTab;
+        await waitFor(() => gBrowser.contentTitle === "selects", 5000);
+        out.selects = {};
+        for (const id of ["plain", "select", "options"]) {
+            const popup = () =>
+                document.getElementById("ContentSelectDropdown")?.menupopup;
+            selectTab.linkedBrowser.messageManager.loadFrameScript(
+                `data:,${encodeURIComponent(`{
+                    const el = content.document.getElementById("${id}");
+                    el.focus();
+                    content.document.notifyUserGestureActivation();
+                    el.showPicker();
+                }`)}`,
+                false,
+            );
+            if (!(await waitFor(() => popup()?.state === "open", 5000)))
+                continue;
+            const option = popup().lastElementChild;
+            const read = () => {
+                getComputedStyle(option).backgroundColor;
+                option.getAnimations().forEach((a) => a.finish());
+                const style = getComputedStyle(option);
+                return { text: style.color, background: style.backgroundColor };
+            };
+            // the option that isn't selected, so it starts unhighlighted
+            option.removeAttribute("_moz-menuactive");
+            const rest = read();
+            const box = getComputedStyle(
+                popup().shadowRoot.querySelector("arrowscrollbox"),
+            );
+            option.setAttribute("_moz-menuactive", "true");
+            out.selects[id] = {
+                rest,
+                active: read(),
+                box: box.backgroundColor,
+                image: box.backgroundImage,
+            };
+            popup().hidePopup();
+            await waitFor(() => popup().state === "closed");
+        }
+        gBrowser.removeTab(selectTab);
+        Services.prefs.clearUserPref(styling);
+
         // The theme's tab tooltip (hover previews off) keeps a background
         // under userChrome.theme-default, where --arrowpanel-* is unset.
         await setPref("userChrome.theme-default");
@@ -3435,6 +3497,40 @@ function contractsFor(scenarioId, p) {
                 contrast(parseColor(mh.text), parseColor(mh.background)) >= 4.5,
             `${mh.text} on ${mh.background}, ${contrast(parseColor(mh.text), parseColor(mh.background))?.toFixed(2)}:1${mh.open ? "" : " (menu not open)"}`,
         );
+        // A page's <select> dropdown draws the page's colours where it set
+        // them and the theme's where it didn't, readable at rest and
+        // highlighted. The <select>'s own background arrives as a gradient on
+        // the popup's box, and an option's own as its background colour.
+        const selects = (p.features || {}).selects || {};
+        const page = { r: 34, g: 34, b: 34, a: 1 };
+        const pageText = { r: 255, g: 255, b: 255, a: 1 };
+        for (const id of ["plain", "select", "options"]) {
+            const s = selects[id];
+            const own = parseColor(s?.rest.background);
+            const drawn = opaque(own)
+                ? own
+                : parseColor(
+                      /^linear-gradient\((rgb\([^)]*\))/.exec(s?.image)?.[1] ??
+                          s?.box,
+                  );
+            const text = parseColor(s?.rest.text);
+            const active = contrast(
+                parseColor(s?.active.text),
+                parseColor(s?.active.background),
+            );
+            const fromPage =
+                sameColor(drawn, page) && sameColor(text, pageText);
+            add(
+                `select-page-colours:${id}`,
+                !!s &&
+                    fromPage === (id !== "plain") &&
+                    contrast(text, drawn) >= 4.5 &&
+                    active >= 4.5,
+                s
+                    ? `${s.rest.text} on ${JSON.stringify(drawn)}, highlighted ${s.active.text} on ${s.active.background} (${active?.toFixed(2)}:1)`
+                    : "dropdown did not open",
+            );
+        }
         // The tab tooltip has a background under userChrome.theme-default.
         const tt = (p.features || {}).tabTooltip || {};
         add(
