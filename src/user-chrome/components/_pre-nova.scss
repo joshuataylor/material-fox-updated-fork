@@ -95,6 +95,52 @@
       --panel-border-radius: 8px !important;
     }
 
+    // Buttons and rows in panels with Proton's 8px and 4px corners (the app
+    // menu's "Sign in", the extensions panel). Nova makes the buttons pills.
+    // Set on the panels, because the address bar derives its own corners from
+    // the same token.
+    panel,
+    .toolbar-menupopup {
+      --button-border-radius: 8px !important;
+      --panel-menuitem-border-radius: 4px !important;
+    }
+
+    // The tab, tab note and tab group hover previews set their own 16px, or
+    // Nova's 24px. On Windows and Linux they have the theme's menu radius.
+    #tab-preview-panel,
+    #tab-note-preview-panel,
+    #tabgroup-preview-panel {
+      --panel-border-radius: 8px !important;
+    }
+
+    // Without Nova the tab preview has no padding outside its content.
+    #tab-preview-panel {
+      --panel-padding: 0 !important;
+    }
+
+    .tab-preview-thumbnail-container > canvas,
+    #trustpanel-graphic-section {
+      border-radius: 8px !important;
+    }
+
+    // The app menu's "restart to update" banner as one plain line, without
+    // Nova's pulsing ring, border and second line of text.
+    #appMenu-popup {
+      .panel-banner-item,
+      .addon-banner-item {
+        border: none !important;
+      }
+
+      .appMenu-update-banner-pulse-ring,
+      .appMenu-update-banner-text {
+        display: none !important;
+      }
+
+      .panel-banner-item > .toolbarbutton-text {
+        display: inline-block !important;
+      }
+    }
+
     // The focused address bar's outline, as urlbar.css draws it without
     // Nova: a --focus-outline-width ring outside the field's border, instead
     // of Nova's single border. The theme already colours the 1px border on

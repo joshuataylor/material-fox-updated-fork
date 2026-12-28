@@ -1107,6 +1107,29 @@ function featureProbeScript(url, done) {
             icon: middleOf(restartIcon),
             ring: middleOf(pulse),
         };
+        // userChrome.ui-pre-nova-look: no pulse, one line of text, and the
+        // smaller corners on panel buttons and the tab preview.
+        const panelLook = () => {
+            const variable = (id, name) =>
+                getComputedStyle(document.getElementById(id))
+                    .getPropertyValue(name)
+                    .trim();
+            return {
+                pulse: getComputedStyle(pulse).display,
+                label: getComputedStyle(
+                    restartBanner.querySelector(".toolbarbutton-text"),
+                ).display,
+                button: variable("appMenu-popup", "--button-border-radius"),
+                preview: variable("tab-preview-panel", "--panel-border-radius"),
+            };
+        };
+        out.preNovaPanels = {
+            macos: AppConstants.platform === "macosx",
+            default: panelLook(),
+        };
+        await setPref("userChrome.ui-pre-nova-look");
+        out.preNovaPanels.pref = panelLook();
+        await clearPref("userChrome.ui-pre-nova-look");
         const restartMenuHidden = event(appMenu, "popuphidden");
         PanelUI.hide();
         await restartMenuHidden;
@@ -3046,6 +3069,19 @@ function contractsFor(scenarioId, p) {
             rb.open && rb.icon.every((v, i) => Math.abs(v - rb.ring[i]) <= 1),
             `icon ${rb.icon}, ring ${rb.ring}`,
         );
+        // The pre-Nova panels: 8px previews on macOS, the theme's 12px menu
+        // radius on Windows and Linux.
+        const npl = f.preNovaPanels || {};
+        if (p.nova)
+            add(
+                "pref:pre-nova-panels",
+                npl.default?.pulse === "block" &&
+                    npl.pref?.pulse === "none" &&
+                    npl.pref.label !== "none" &&
+                    npl.pref.button === "8px" &&
+                    npl.pref.preview === (npl.macos ? "8px" : "12px"),
+                `default ${JSON.stringify(npl.default)}, pref ${JSON.stringify(npl.pref)}`,
+            );
         const tr = f.findbarTopRight || {};
         add(
             "findbar-top-right-fits",
