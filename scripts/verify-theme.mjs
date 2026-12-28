@@ -1109,6 +1109,9 @@ function featureProbeScript(url, done) {
         };
         // userChrome.ui-pre-nova-look: no pulse, one line of text, and the
         // smaller corners on panel buttons and the tab preview.
+        const badgeProbe = document.createElement("div");
+        badgeProbe.style.color = "var(--toolbarbutton-badge-background-color)";
+        document.documentElement.append(badgeProbe);
         const panelLook = () => {
             const variable = (id, name) =>
                 getComputedStyle(document.getElementById(id))
@@ -1121,6 +1124,15 @@ function featureProbeScript(url, done) {
                 ).display,
                 button: variable("appMenu-popup", "--button-border-radius"),
                 preview: variable("tab-preview-panel", "--panel-border-radius"),
+                fullscreen: getComputedStyle(
+                    document.querySelector(
+                        "#appMenu-fullscreen-button2 > .toolbarbutton-icon",
+                    ),
+                ).backgroundColor,
+                signInCard: getComputedStyle(
+                    document.getElementById("appMenu-fxa-sign-in-promo"),
+                ).borderTopLeftRadius,
+                badge: getComputedStyle(badgeProbe).color,
             };
         };
         out.preNovaPanels = {
@@ -1130,6 +1142,7 @@ function featureProbeScript(url, done) {
         await setPref("userChrome.ui-pre-nova-look");
         out.preNovaPanels.pref = panelLook();
         await clearPref("userChrome.ui-pre-nova-look");
+        badgeProbe.remove();
         const restartMenuHidden = event(appMenu, "popuphidden");
         PanelUI.hide();
         await restartMenuHidden;
@@ -1185,6 +1198,11 @@ function featureProbeScript(url, done) {
         const pnIcon = pnNote.shadowRoot?.querySelector(
             ".icon-container > .icon",
         );
+        const buttonRadius = (button) => {
+            const face =
+                button?.shadowRoot?.querySelector(".button-background");
+            return face && getComputedStyle(face).borderTopLeftRadius;
+        };
         // The height urlbar.css gives the address bar's boxes without Nova.
         const pnSwatch = document.createElement("div");
         pnSwatch.style.cssText =
@@ -1195,6 +1213,12 @@ function featureProbeScript(url, done) {
                 .getPropertyValue("--urlbarview-separator-char")
                 .trim(),
             noteRadius: getComputedStyle(pnNote).borderTopLeftRadius,
+            noteClose: buttonRadius(pnNote.shadowRoot?.querySelector(".close")),
+            noteIcons: ["warning", "critical", "success"].map((name) =>
+                getComputedStyle(pnNote).getPropertyValue(
+                    `--icon-color-${name}`,
+                ),
+            ),
             // Its box and paint: display alone reads "block" even when the
             // pseudo-element has no content and draws nothing (164).
             noteStripe: (({ content, width, backgroundImage }) =>
@@ -1344,6 +1368,25 @@ function featureProbeScript(url, done) {
         const group = gBrowser.addTabGroup([g1, g2], { label: "verify" });
         gBrowser.selectedTab = gBrowser.tabs[0];
         await settled(() => group.getBoundingClientRect().toJSON());
+        // userChrome.ui-pre-nova-look: the group editor's colours as squares.
+        const groupEditor = document.getElementById("tab-group-editor");
+        groupEditor.openEditModal(group);
+        const groupPanel = groupEditor.panel;
+        await waitFor(() => groupPanel.state === "open", 5000);
+        const swatchLook = () => {
+            const cs = getComputedStyle(
+                groupEditor.querySelector(".tab-group-editor-swatch"),
+            );
+            return `${cs.width} ${cs.borderTopLeftRadius}`;
+        };
+        out.preNovaSwatch = { default: swatchLook() };
+        await setPref("userChrome.ui-pre-nova-look");
+        await settled(swatchLook);
+        out.preNovaSwatch.pref = swatchLook();
+        await clearPref("userChrome.ui-pre-nova-look");
+        const groupPanelHidden = event(groupPanel, "popuphidden");
+        groupPanel.hidePopup();
+        await groupPanelHidden;
         out.tabGroup = {
             line: getComputedStyle(g2.querySelector(".tab-stack"), "::after")
                 .backgroundColor,
@@ -3022,6 +3065,16 @@ function contractsFor(scenarioId, p) {
                     parseColor(pn.buttonDefault?.background)?.a === 0,
                 `default ${JSON.stringify(pn.buttonDefault)}, pref ${JSON.stringify(pb)}`,
             );
+            // Close buttons with 8px corners, and the notification bar's
+            // other icon colours changed along with the information one.
+            add(
+                "pref:pre-nova-notification-icons",
+                pn.pref?.noteClose === "8px" &&
+                    pn.pref.noteIcons.every(
+                        (c, i) => c && c !== pn.default.noteIcons[i],
+                    ),
+                `default ${pn.default?.noteClose} ${pn.default?.noteIcons}, pref ${pn.pref?.noteClose} ${pn.pref?.noteIcons}`,
+            );
             // The form autocomplete popup has the other panels' corners: 8px
             // on macOS, the theme's 12px menu radius on Windows and Linux.
             add(
@@ -3081,6 +3134,22 @@ function contractsFor(scenarioId, p) {
                     npl.pref.button === "8px" &&
                     npl.pref.preview === (npl.macos ? "8px" : "12px"),
                 `default ${JSON.stringify(npl.default)}, pref ${JSON.stringify(npl.pref)}`,
+            );
+        if (p.nova)
+            add(
+                "pref:pre-nova-app-menu",
+                parseColor(npl.default?.fullscreen)?.a === 0 &&
+                    parseColor(npl.pref?.fullscreen)?.a > 0 &&
+                    npl.pref.signInCard === "8px" &&
+                    npl.pref.badge !== npl.default.badge,
+                `default ${JSON.stringify(npl.default)}, pref ${JSON.stringify(npl.pref)}`,
+            );
+        const nps = f.preNovaSwatch || {};
+        if (p.nova)
+            add(
+                "pref:pre-nova-group-swatches",
+                nps.pref === "16px 4px" && nps.default !== nps.pref,
+                `default ${nps.default}, pref ${nps.pref}`,
             );
         const tr = f.findbarTopRight || {};
         add(

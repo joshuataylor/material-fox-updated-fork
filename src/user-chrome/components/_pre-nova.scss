@@ -86,6 +86,28 @@
       // Disabled toolbar buttons (Back and Forward on a fresh tab) at 0.5,
       // Nova dims them to 0.4.
       --toolbarbutton-opacity-disabled: 0.5 !important;
+
+      // Badges on toolbar buttons in the brighter red from before Nova.
+      --toolbarbutton-badge-background-color: light-dark(
+        oklch(55% 0.21 15),
+        oklch(69% 0.19 15)
+      ) !important;
+
+      // The grey button fill and its text colour, as Firefox 160 draws them
+      // with Nova off.
+      --pre-nova-button-background: light-dark(
+        rgba(207, 207, 216, 0.33),
+        rgba(0, 0, 0, 0.33)
+      );
+      --pre-nova-button-background-hover: light-dark(
+        rgba(207, 207, 216, 0.66),
+        rgba(207, 207, 216, 0.2)
+      );
+      --pre-nova-button-background-active: light-dark(
+        rgb(207, 207, 216),
+        rgba(207, 207, 216, 0.3)
+      );
+      --pre-nova-button-text: light-dark(rgb(21, 20, 26), rgb(251, 251, 254));
     }
 
     // The form autocomplete popup (form history, logins, addresses) sets its
@@ -138,6 +160,45 @@
 
       .panel-banner-item > .toolbarbutton-text {
         display: inline-block !important;
+      }
+    }
+
+    // The app menu's zoom and full screen buttons with the grey fill. Nova
+    // leaves them bare until they are hovered.
+    #appMenu-zoomReduce-button2,
+    #appMenu-zoomReset-button2,
+    #appMenu-zoomEnlarge-button2,
+    #appMenu-fullscreen-button2 {
+      --button-background-color: var(--pre-nova-button-background) !important;
+      --button-background-color-hover: var(
+        --pre-nova-button-background-hover
+      ) !important;
+      --button-background-color-active: var(
+        --pre-nova-button-background-active
+      ) !important;
+      --button-text-color: var(--pre-nova-button-text) !important;
+      --button-text-color-hover: var(--pre-nova-button-text) !important;
+      --button-text-color-active: var(--pre-nova-button-text) !important;
+      // Proton's 2px corners on the zoom level and full screen, Nova's are 4px.
+      --border-radius-xsmall: 2px !important;
+    }
+
+    // The app menu's "Sign in" card. Nova makes the corners 12px.
+    #appMenu-fxa-sign-in-promo {
+      --promo-border-radius: 8px !important;
+    }
+
+    // The tab group editor's colours as 16px rounded squares, instead of
+    // Nova's 20px circles. The item around each one draws the selected ring.
+    .tab-group-editor-swatches {
+      moz-visual-picker-item {
+        --visual-picker-item-border-radius: 8px !important;
+      }
+
+      .tab-group-editor-swatch {
+        inline-size: 16px !important;
+        block-size: 16px !important;
+        border-radius: 4px !important;
       }
     }
 
@@ -221,6 +282,19 @@
         oklch(55% 0.24 260),
         oklch(83% 0.17 260)
       ) !important;
+      // The other icons as well: Nova's warning is a brown orange.
+      --icon-color-warning: light-dark(
+        oklch(58% 0.24 90),
+        oklch(86% 0.14 90)
+      ) !important;
+      --icon-color-critical: light-dark(
+        oklch(55% 0.21 15),
+        oklch(83% 0.14 15)
+      ) !important;
+      --icon-color-success: light-dark(
+        oklch(55% 0.21 145),
+        oklch(83% 0.14 145)
+      ) !important;
       --message-bar-container-padding-inline: 0.75rem 0.5rem !important;
 
       border: var(--border-width) solid var(--message-bar-border-color) !important;
@@ -279,24 +353,9 @@
       }
 
       // Secondary buttons as without Nova: a grey fill with the bar's text
-      // colour, not accent text on nothing. The values are what Firefox 160
-      // draws with Nova off. 162 made the buttons moz-buttons (Bug 2005078),
-      // painted from tokens, and before that they are plain buttons in the
-      // bar's light DOM.
-      --pre-nova-button-background: light-dark(
-        rgba(207, 207, 216, 0.33),
-        rgba(0, 0, 0, 0.33)
-      );
-      --pre-nova-button-background-hover: light-dark(
-        rgba(207, 207, 216, 0.66),
-        rgba(207, 207, 216, 0.2)
-      );
-      --pre-nova-button-background-active: light-dark(
-        rgb(207, 207, 216),
-        rgba(207, 207, 216, 0.3)
-      );
-      --pre-nova-button-text: light-dark(rgb(21, 20, 26), rgb(251, 251, 254));
-
+      // colour, not accent text on nothing. 162 made the buttons moz-buttons
+      // (Bug 2005078), painted from tokens, and before that they are plain
+      // buttons in the bar's light DOM.
       moz-button.notification-button:not([type="primary"]) {
         --button-background-color: var(--pre-nova-button-background) !important;
         --button-background-color-hover: var(
@@ -335,6 +394,14 @@
       align-self: auto !important;
       margin-block-start: 0 !important;
       padding-block-start: 0 !important;
+    }
+
+    // The close buttons on notification bars and the sidebar panels' header
+    // with Proton's 8px corners when hovered. Nova makes them round. Both are
+    // in shadow roots, like the icon above.
+    link[href$="infobar.css"] ~ .container > .close,
+    .sidebar-panel-heading > moz-button {
+      --button-border-radius: 8px !important;
     }
 
     // The sidebar panels' top padding, which Nova halves (sidebar.css, in
