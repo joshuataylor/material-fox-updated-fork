@@ -1030,6 +1030,19 @@ function featureProbeScript(url, done) {
         await setPref("userChrome.ui-material-findbar");
         await settled(fbFace);
         out.materialFindbar = { default: fbDefault, pref: fbFace() };
+        // Its ticked options stand out under userChrome.theme-default too,
+        // where the theme sets none of its own button colours.
+        await setPref("userChrome.theme-default");
+        const option = fb.querySelector("checkbox");
+        const wasTicked = option.hasAttribute("checked");
+        const optionFace = (ticked) => {
+            option.toggleAttribute("checked", ticked);
+            const style = getComputedStyle(option);
+            return { text: style.color, background: style.backgroundColor };
+        };
+        out.findbarTicked = { on: optionFace(true), off: optionFace(false) };
+        option.toggleAttribute("checked", wasTicked);
+        await clearPref("userChrome.theme-default");
         await clearPref("userChrome.ui-material-findbar");
         await settled(fbFace);
 
@@ -2975,6 +2988,19 @@ function contractsFor(scenarioId, p) {
                 `default ${JSON.stringify(sd)}, pref ${JSON.stringify(ss)}`,
             );
         }
+        // The material find bar's ticked options stand out without the
+        // theme's own colours.
+        const ft = f.findbarTicked || {};
+        add(
+            "theme-default:findbar-ticked-option",
+            opaque(parseColor(ft.on?.background)) &&
+                ft.on.background !== ft.off?.background &&
+                contrast(
+                    parseColor(ft.on.text),
+                    parseColor(ft.on.background),
+                ) >= 4.5,
+            `ticked ${ft.on?.text} on ${ft.on?.background}, unticked on ${ft.off?.background}`,
+        );
         // The top-right find bar stays clear of DevTools docked to the right.
         const fd = f.findbarDevTools || {};
         add(

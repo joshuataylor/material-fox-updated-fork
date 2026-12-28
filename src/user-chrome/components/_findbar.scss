@@ -108,7 +108,7 @@ $-checkbox-selectors: (
       toolbarbutton {
         @extend %bordered-control;
         color: var(--button-color);
-        background-color: var(--button-bgcolor);
+        background-color: var(--button-bgcolor, var(--button-background-color));
         border-width: 1px !important;
         margin-inline: 0 !important;
 
@@ -126,33 +126,50 @@ $-checkbox-selectors: (
       }
     }
 
-    // Checkbox Styles
+    // Checkbox Styles. The --button-*bgcolor names are the theme's: Firefox
+    // has dropped them, and userChrome.theme-default doesn't set them, so
+    // each falls back to Firefox's current one.
     checkbox {
       @if $buttons {
         @extend %bordered-control;
         padding: 3px 6px;
         border-radius: var(--toolbarbutton-border-radius);
         color: var(--button-color);
-        background-color: var(--button-bgcolor);
+        background-color: var(--button-bgcolor, var(--button-background-color));
 
         &:hover {
-          background-color: var(--button-hover-bgcolor);
+          background-color: var(
+            --button-hover-bgcolor,
+            var(--button-background-color-hover)
+          );
         }
 
         &:active {
-          background-color: var(--button-active-bgcolor);
+          background-color: var(
+            --button-active-bgcolor,
+            var(--button-background-color-active)
+          );
         }
 
         &[checked] {
-          color: var(--button-primary-color);
-          background-color: var(--button-primary-bgcolor);
+          color: var(--button-primary-color, var(--button-text-color-primary));
+          background-color: var(
+            --button-primary-bgcolor,
+            var(--button-background-color-primary)
+          );
 
           &:hover {
-            background-color: var(--button-primary-hover-bgcolor);
+            background-color: var(
+              --button-primary-hover-bgcolor,
+              var(--button-background-color-primary-hover)
+            );
           }
 
           &:active {
-            background-color: var(--button-primary-active-bgcolor);
+            background-color: var(
+              --button-primary-active-bgcolor,
+              var(--button-background-color-primary-active)
+            );
           }
         }
 
