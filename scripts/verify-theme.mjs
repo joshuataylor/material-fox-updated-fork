@@ -1772,6 +1772,28 @@ function featureProbeScript(url, done) {
                 .trim(),
         };
         await clearPref("userChrome.ui-themed-pages");
+        // userChrome.ui-no-animation on Firefox's own pages: their menus
+        // (panel-list) open and close with the panel tokens from 164.
+        const pageMotion = () =>
+            Object.fromEntries(
+                ["enter", "exit", "fade"].map((k) => [
+                    k,
+                    pageStyle()
+                        .getPropertyValue(`--panel-motion-duration-${k}`)
+                        .trim(),
+                ]),
+            );
+        const pageMotionDefault = pageMotion();
+        await setPref(
+            "userChrome.ui-no-animation",
+            true,
+            prefsTab.linkedBrowser.contentWindow,
+        );
+        out.noAnimationPageMenus = {
+            default: pageMotionDefault,
+            pref: pageMotion(),
+        };
+        await clearPref("userChrome.ui-no-animation");
         gBrowser.removeTab(prefsTab);
         gBrowser.selectedTab = gBrowser.tabs[0];
         await waitFor(() => !prefsTab.isConnected);
@@ -2950,6 +2972,16 @@ function contractsFor(scenarioId, p) {
                     !still(nm.default["sidebar-motion-duration-enter"]) &&
                     moving.length === 0,
                 `still moving: ${moving.map((k) => `${k} ${nm.pref[k]}`).join(", ") || "none"}, default ${JSON.stringify(nm.default)}`,
+            );
+        }
+        const npm = f.noAnimationPageMenus;
+        if (npm) {
+            const stopped = (v) => parseFloat(v) === 0;
+            add(
+                "pref:no-animation-page-menus",
+                Object.values(npm.default).every((v) => v && !stopped(v)) &&
+                    Object.values(npm.pref).every(stopped),
+                `default ${JSON.stringify(npm.default)}, pref ${JSON.stringify(npm.pref)}`,
             );
         }
         // userChrome.ui-no-urlbar-overhang keeps the open surface flush with

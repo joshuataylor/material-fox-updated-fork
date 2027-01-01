@@ -1,3 +1,15 @@
+// userChrome.ui-no-animation also stops the menus on Firefox's own pages sliding
+// open and closed (Firefox 164, Bug 2105565): the "..." menus in about:addons,
+// selects with icons in Settings, new tab cards. They share the panel tokens
+// that _main-menu.scss sets for the browser window.
+@media (-moz-pref("userChrome.ui-no-animation")) and (not (-moz-pref("userChrome.ui-force-animation"))) {
+  :root {
+    --panel-motion-duration-enter: 0s !important;
+    --panel-motion-duration-exit: 0s !important;
+    --panel-motion-duration-fade: 0s !important;
+  }
+}
+
 // With userChrome.theme-default the browser keeps Firefox's (or the active
 // theme's) colours; leave Firefox's own pages on them too
 // (edelvarden/material-fox-updated#94).
